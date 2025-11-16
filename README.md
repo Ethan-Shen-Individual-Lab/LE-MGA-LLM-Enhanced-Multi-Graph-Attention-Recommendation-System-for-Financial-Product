@@ -9,7 +9,7 @@
 
 **基于大语言模型增强的多图注意力金融产品推荐系统**
 
-[在线演示](http://www.shenyuyang.site/) | [技术文档](#技术架构) | [实验结果](#实验结果)
+[在线演示](http://www.shenyuyang.site/)
 
 </div>
 
