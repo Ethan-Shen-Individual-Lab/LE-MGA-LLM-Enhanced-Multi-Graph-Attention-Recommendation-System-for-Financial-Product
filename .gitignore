@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Environment Variables
+.env
+*.env
+!.env.example
+
+# Database Config (敏感信息)
+LLM/database/config.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# PyTorch
+*.pth
+*.pt
+best_model/checkpoints/
+
+# Data (如果数据文件很大，可以选择性排除)
+# LE-MGA/data/
+
+# 临时文件
+*.tmp
+test_*.py
+.pytest_cache/
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Gunicorn
+gunicorn.pid
+
+# 其他
+*.bak
+*.swp
+*~
+

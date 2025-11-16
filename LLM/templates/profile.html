@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>个人中心 - FeatureBang</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		:root {
+			--primary: #0A2463;
+			--secondary: #3E92CC;
+			--gold: #FFD700;
+		}
+		
+		* { box-sizing: border-box; margin: 0; padding: 0; }
+		
+		body {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+			background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+			min-height: 100vh;
+			padding-bottom: 40px;
+		}
+		
+		.header {
+			background: white;
+			border-bottom: 2px solid rgba(62, 146, 204, 0.2);
+			padding: 8px 32px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+		}
+		
+		.header-content {
+			max-width: 1200px;
+			margin: 0 auto;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			min-height: 80px;
+		}
+		
+		.logo {
+			display: inline-flex;
+			align-items: center;
+			height: 100%;
+			text-decoration: none;
+		}
+		
+		.logo img {
+			height: 80px;
+			width: auto;
+			object-fit: contain;
+		}
+		
+		.nav-links a {
+			margin-left: 20px;
+			color: var(--primary);
+			text-decoration: none;
+			font-weight: 600;
+			padding: 8px 16px;
+			border-radius: 8px;
+			transition: all 0.2s;
+		}
+		
+		.nav-links a:hover {
+			background: rgba(62, 146, 204, 0.1);
+		}
+		
+		.disclaimer {
+			background: rgba(255, 193, 7, 0.1);
+			border-bottom: 3px solid #FFC107;
+			padding: 10px 0;
+			text-align: center;
+		}
+		
+		.disclaimer p {
+			margin: 0;
+			font-size: 11px;
+			color: #666;
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 0 20px;
+		}
+		
+		.container {
+			max-width: 1200px;
+			margin: 40px auto;
+			padding: 0 24px;
+		}
+		
+		.profile-banner {
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			border-radius: 20px;
+			padding: 40px;
+			color: white;
+			box-shadow: 0 8px 32px rgba(10, 36, 99, 0.3);
+			margin-bottom: 24px;
+			position: relative;
+			overflow: hidden;
+		}
+		
+		.profile-banner::before {
+			content: '';
+			position: absolute;
+			top: -50%;
+			right: -10%;
+			width: 400px;
+			height: 400px;
+			background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, transparent 70%);
+			border-radius: 50%;
+		}
+		
+		.profile-main {
+			display: flex;
+			align-items: center;
+			gap: 32px;
+			position: relative;
+			z-index: 1;
+		}
+		
+		.avatar-large {
+			width: 120px;
+			height: 120px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #FFD700, #FFC107);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 48px;
+			font-weight: 700;
+			color: var(--primary);
+			box-shadow: 0 8px 24px rgba(255, 215, 0, 0.4);
+		}
+		
+		.user-details h1 {
+			font-size: 32px;
+			margin-bottom: 8px;
+		}
+		
+		.user-meta {
+			display: flex;
+			gap: 24px;
+			margin-top: 12px;
+			font-size: 14px;
+			opacity: 0.9;
+		}
+		
+		.user-meta span {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+			gap: 20px;
+			margin-bottom: 24px;
+		}
+		
+		.stat-card {
+			background: white;
+			border-radius: 16px;
+			padding: 24px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+		
+		.stat-card:hover {
+			transform: translateY(-4px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+		}
+		
+		.stat-icon {
+			width: 48px;
+			height: 48px;
+			border-radius: 12px;
+			background: linear-gradient(135deg, rgba(62, 146, 204, 0.1), rgba(255, 215, 0, 0.1));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-bottom: 12px;
+			font-size: 24px;
+			color: var(--secondary);
+		}
+		
+		.stat-label {
+			font-size: 13px;
+			color: #666;
+			margin-bottom: 6px;
+		}
+		
+		.stat-value {
+			font-size: 24px;
+			font-weight: 700;
+			color: var(--primary);
+		}
+		
+		.info-section {
+			background: white;
+			border-radius: 16px;
+			padding: 32px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+			margin-bottom: 20px;
+		}
+		
+		.section-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 24px;
+			padding-bottom: 16px;
+			border-bottom: 2px solid rgba(62, 146, 204, 0.2);
+		}
+		
+		.section-title {
+			font-size: 20px;
+			font-weight: 700;
+			color: var(--primary);
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		
+		.info-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+			gap: 20px;
+		}
+		
+		.info-item {
+			padding: 16px;
+			background: rgba(62, 146, 204, 0.04);
+			border-radius: 10px;
+			border-left: 3px solid #3E92CC;
+			transition: all 0.2s;
+		}
+		
+		.info-item:hover {
+			background: rgba(62, 146, 204, 0.08);
+			transform: translateX(4px);
+		}
+		
+		.info-label {
+			font-size: 12px;
+			color: #666;
+			margin-bottom: 6px;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+		}
+		
+		.info-value {
+			font-size: 16px;
+			font-weight: 600;
+			color: var(--primary);
+		}
+		
+		.action-buttons {
+			display: flex;
+			gap: 12px;
+			justify-content: center;
+			margin-top: 32px;
+		}
+		
+		.btn {
+			padding: 14px 32px;
+			border-radius: 12px;
+			font-size: 15px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.2s;
+			border: none;
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+		}
+		
+		.btn-primary {
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			color: white;
+			box-shadow: 0 4px 16px rgba(10, 36, 99, 0.3);
+		}
+		
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 24px rgba(10, 36, 99, 0.4);
+		}
+		
+		.btn-outline {
+			background: white;
+			color: var(--primary);
+			border: 2px solid rgba(62, 146, 204, 0.3);
+		}
+		
+		.btn-outline:hover {
+			background: rgba(62, 146, 204, 0.05);
+			border-color: var(--secondary);
+		}
+		
+		.no-data {
+			text-align: center;
+			padding: 80px 20px;
+			color: #999;
+		}
+		
+		.no-data i {
+			font-size: 64px;
+			margin-bottom: 20px;
+			color: #3E92CC;
+			opacity: 0.5;
+		}
+		
+		.no-data h3 {
+			font-size: 20px;
+			margin-bottom: 12px;
+			color: #666;
+		}
+		
+		.progress-ring {
+			width: 100px;
+			height: 100px;
+			margin: 0 auto 16px;
+		}
+		
+		.risk-badge {
+			display: inline-block;
+			padding: 4px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 600;
+			margin-left: 8px;
+		}
+		
+		.risk-C1 { background: #d1f4e0; color: #0d9f6e; }
+		.risk-C2 { background: #d4edff; color: #0969da; }
+		.risk-C3 { background: #fff8c5; color: #9a6700; }
+		.risk-C4 { background: #ffe5b4; color: #c05600; }
+		.risk-C5 { background: #ffebe9; color: #d1242f; }
+	</style>
+</head>
+<body>
+	<div class="header">
+		<div class="header-content">
+			<a href="/" class="logo" aria-label="CashWise 首页">
+				<img src="/images/CashWise.png" alt="CashWise Logo">
+			</a>
+			<div class="nav-links">
+				<a href="/"><i class="fas fa-home"></i> 首页</a>
+				<a href="/chat"><i class="fas fa-comments"></i> AI咨询</a>
+				<a href="/profile" style="background: rgba(62, 146, 204, 0.1);"><i class="fas fa-user-circle"></i> 个人中心</a>
+			</div>
+		</div>
+	</div>
+	
+	<div class="disclaimer">
+		<p>
+			<i class="fas fa-info-circle" style="color: #FFC107;"></i>
+			本系统为Fintechathon深圳国际金融科技大赛参赛作品，所有数据均为模拟数据。系统推荐仅供参考，不构成专业投资建议，不承担任何法律责任。
+		</p>
+	</div>
+	
+	<div class="container">
+		<!-- 用户信息卡片 -->
+		<div class="profile-banner">
+			<div class="profile-main">
+				<div class="avatar-large" id="avatar">U</div>
+				<div class="user-details">
+					<h1 id="username">加载中...</h1>
+					<div class="user-meta">
+						<span><i class="fas fa-envelope"></i> <span id="email">--</span></span>
+						<span><i class="fas fa-calendar"></i> 注册于 <span id="join-date">--</span></span>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<!-- 数据统计卡片 -->
+		<div class="stats-grid" id="stats-grid">
+			<!-- 统计数据将在这里显示 -->
+		</div>
+		
+		<!-- 详细信息板块 -->
+		<div class="info-section" id="profile-details">
+			<!-- 详细信息将在这里显示 -->
+		</div>
+		
+		<!-- 操作按钮 -->
+		<div class="action-buttons">
+			<a href="/chat" class="btn btn-primary">
+				<i class="fas fa-comments"></i> 进入AI咨询
+			</a>
+			<button class="btn btn-outline" onclick="handleLogout()">
+				<i class="fas fa-sign-out-alt"></i> 退出登录
+			</button>
+		</div>
+	</div>
+	
+	<script>
+		let currentUser = null;
+		let profileData = null;
+		
+		window.addEventListener('load', async function() {
+			await loadUserData();
+		});
+		
+		async function loadUserData() {
+			try {
+				// 检查登录状态
+				const authRes = await fetch('/api/auth/me');
+				const authData = await authRes.json();
+				
+				if (!authData.logged_in) {
+					window.location.href = '/chat';
+					return;
+				}
+				
+				currentUser = authData.user;
+				
+				// 更新基本信息
+				document.getElementById('username').textContent = currentUser.username;
+				document.getElementById('avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+				
+				// 加载问卷信息
+				const profileRes = await fetch('/api/profile');
+				if (profileRes.ok) {
+					const data = await profileRes.json();
+					if (data.success && data.profile) {
+						profileData = data.profile;
+						displayStats(profileData);
+						displayProfileDetails(profileData);
+					} else {
+						showNoData();
+					}
+				} else {
+					showNoData();
+				}
+				
+			} catch (err) {
+				console.error('加载失败:', err);
+			}
+		}
+		
+		function displayStats(profile) {
+			const statsGrid = document.getElementById('stats-grid');
+			statsGrid.innerHTML = `
+				<div class="stat-card">
+					<div class="stat-icon"><i class="fas fa-wallet"></i></div>
+					<div class="stat-label">总资产</div>
+					<div class="stat-value">¥${fmt(profile.total_assets)}</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+					<div class="stat-label">可投资资产</div>
+					<div class="stat-value">¥${fmt(profile.investable_assets)}</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon"><i class="fas fa-shield-alt"></i></div>
+					<div class="stat-label">风险等级</div>
+					<div class="stat-value">
+						${((profile.risk_tolerance || 0) * 10).toFixed(1)}/10
+						<span class="risk-badge risk-${profile.risk_tolerance_level || 'C3'}">${profile.risk_tolerance_level || '--'}</span>
+					</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon"><i class="fas fa-star"></i></div>
+					<div class="stat-label">信用分</div>
+					<div class="stat-value">${profile.credit_score || '--'}</div>
+				</div>
+			`;
+		}
+		
+		function displayProfileDetails(profile) {
+			const details = document.getElementById('profile-details');
+			details.innerHTML = `
+				<div class="section-header">
+					<div class="section-title">
+						<i class="fas fa-user"></i> 基础信息
+					</div>
+				</div>
+				<div class="info-grid">
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-venus-mars"></i> 性别</div>
+						<div class="info-value">${profile.gender === 'M' ? '男' : profile.gender === 'F' ? '女' : '--'}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-birthday-cake"></i> 年龄</div>
+						<div class="info-value">${profile.age || '--'} 岁</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-graduation-cap"></i> 教育程度</div>
+						<div class="info-value">${formatEdu(profile.education)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-briefcase"></i> 职业</div>
+						<div class="info-value">${formatOcc(profile.occupation)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-ring"></i> 婚姻状况</div>
+						<div class="info-value">${formatMarital(profile.marital_status)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-city"></i> 城市等级</div>
+						<div class="info-value">${profile.city_level ? profile.city_level + '线城市' : '--'}</div>
+					</div>
+				</div>
+				
+				<div class="section-header" style="margin-top: 32px;">
+					<div class="section-title">
+						<i class="fas fa-coins"></i> 财务状况
+					</div>
+				</div>
+				<div class="info-grid">
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-money-bill-wave"></i> 年收入</div>
+						<div class="info-value">¥${fmt(profile.income)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-calendar-check"></i> 月收入</div>
+						<div class="info-value">¥${fmt(profile.monthly_income)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-piggy-bank"></i> 月支出</div>
+						<div class="info-value">¥${fmt(profile.monthly_expense)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-credit-card"></i> 信用卡额度</div>
+						<div class="info-value">¥${fmt(profile.credit_card_limit)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-percentage"></i> 负债率</div>
+						<div class="info-value">${((profile.debt_ratio || 0) * 100).toFixed(1)}%</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-home"></i> 房产状况</div>
+						<div class="info-value">${formatProperty(profile.property_status)}</div>
+					</div>
+				</div>
+				
+				<div class="section-header" style="margin-top: 32px;">
+					<div class="section-title">
+						<i class="fas fa-chart-pie"></i> 投资偏好
+					</div>
+				</div>
+				<div class="info-grid">
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-trophy"></i> 投资经验</div>
+						<div class="info-value">${((profile.investment_experience || 0) * 10).toFixed(1)}/10</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-bullseye"></i> 投资目标</div>
+						<div class="info-value">${formatGoal(profile.investment_goal)}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-clock"></i> 投资年限</div>
+						<div class="info-value">${profile.investment_experience_years || 0} 年</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label"><i class="fas fa-sliders-h"></i> 偏好类型</div>
+						<div class="info-value">${formatPref(profile.investment_preference_type)}</div>
+					</div>
+				</div>
+			`;
+		}
+		
+		function showNoData() {
+			const statsGrid = document.getElementById('stats-grid');
+			const details = document.getElementById('profile-details');
+			
+			statsGrid.innerHTML = '';
+			details.innerHTML = `
+				<div class="no-data">
+					<div><i class="fas fa-clipboard-list"></i></div>
+					<h3>您还未填写投资偏好问卷</h3>
+					<p style="margin: 12px 0 24px; color: #999;">填写问卷后，AI将为您提供个性化理财建议</p>
+					<a href="/chat" class="btn btn-primary">
+						<i class="fas fa-edit"></i> 立即填写问卷
+					</a>
+				</div>
+			`;
+		}
+		
+		function fmt(num) { return num ? Math.round(num).toLocaleString() : '--'; }
+		
+		function formatEdu(e) { 
+			const m = {'high_school': '高中', 'bachelor': '本科', 'graduate': '硕士', 'doctor': '博士'}; 
+			return m[e] || e || '--'; 
+		}
+		
+		function formatOcc(o) { 
+			const m = {'student': '学生', 'scientist': '科研人员', 'executive': '企业高管', 'self_employed': '自由职业'}; 
+			return m[o] || o || '--'; 
+		}
+		
+		function formatMarital(s) {
+			const m = {'single': '单身', 'married': '已婚', 'widowed': '丧偶', 'divorced': '离异'};
+			return m[s] || s || '--';
+		}
+		
+		function formatProperty(p) {
+			const m = {'no_property': '无房产', 'one_property': '一套房产', 'multiple_properties': '多套房产'};
+			return m[p] || p || '--';
+		}
+		
+		function formatGoal(g) { 
+			const m = {'growth': '增长型', 'income': '收益型', 'balanced': '平衡型', 'speculative': '投机型'}; 
+			return m[g] || g || '--'; 
+		}
+		
+		function formatPref(p) {
+			const m = {'conservative': '保守型', 'balanced': '平衡型', 'speculative': '激进型'};
+			return m[p] || p || '--';
+		}
+		
+		async function handleLogout() {
+			if (confirm('确定要退出登录吗？')) {
+				await fetch('/api/auth/logout', { method: 'POST' });
+				window.location.href = '/';
+			}
+		}
+	</script>
+</body>
+</html>

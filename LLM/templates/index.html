@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>CashWise - 智能理财咨询</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		:root {
+			/* 蓝金白配色方案（与主页一致） */
+			--bg-primary: #0A2463;
+			--bg-secondary: #3E92CC;
+			--bg-tertiary: #1A1A2E;
+			--accent-blue: #3E92CC;
+			--accent-gold: #FFD700;
+			--accent-white: #F5F5F5;
+			--text-primary: #ffffff;
+			--text-secondary: #9ca3af;
+			--border-color: rgba(62, 146, 204, 0.3);
+			--glow-blue: rgba(62, 146, 204, 0.5);
+			--glow-gold: rgba(255, 215, 0, 0.5);
+		}
+		* { box-sizing: border-box; }
+		html, body { height: 100%; overflow-x: hidden; }
+		body {
+			margin: 0;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #f0f4f8 100%);
+			color: #333;
+			position: relative;
+		}
+		
+		/* 神经网络背景 */
+		body::before {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			z-index: 0;
+			background: 
+				radial-gradient(circle at 15% 30%, rgba(62, 146, 204, 0.15) 0%, transparent 40%),
+				radial-gradient(circle at 85% 70%, rgba(255, 215, 0, 0.12) 0%, transparent 40%),
+				radial-gradient(circle at 50% 50%, rgba(10, 36, 99, 0.1) 0%, transparent 50%);
+			animation: neuralPulse 8s ease-in-out infinite;
+		}
+		
+		@keyframes neuralPulse {
+			0%, 100% { opacity: 1; transform: scale(1); }
+			50% { opacity: 0.8; transform: scale(1.02); }
+		}
+		
+		/* 神经网络节点和连线 */
+		body::after {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			z-index: 0;
+			background-image: 
+				radial-gradient(circle, rgba(62, 146, 204, 0.3) 2px, transparent 2px),
+				radial-gradient(circle, rgba(255, 215, 0, 0.2) 1.5px, transparent 1.5px);
+			background-size: 80px 80px, 120px 120px;
+			background-position: 0 0, 40px 40px;
+			opacity: 0.15;
+			animation: neuralFlow 20s linear infinite;
+		}
+		
+		@keyframes neuralFlow {
+			0% { background-position: 0 0, 40px 40px; }
+			100% { background-position: 80px 80px, 120px 120px; }
+		}
+		.header {
+			position: sticky;
+			top: 0;
+			z-index: 100;
+			background: rgba(255, 255, 255, 0.7);
+			backdrop-filter: blur(20px) saturate(180%);
+			border-bottom: 1px solid rgba(62, 146, 204, 0.1);
+			padding: 8px 32px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+		}
+		
+		.header-left {
+			display: flex;
+			align-items: center;
+			gap: 24px;
+		}
+		
+		.logo-container {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		
+		.brand {
+			width: auto;
+			height: 64px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: transform 0.15s ease-out;
+			cursor: pointer;
+			overflow: visible;
+		}
+		
+		.brand:hover {
+			transform: scale(1.05);
+			filter: drop-shadow(0 0 20px var(--glow-gold));
+		}
+		
+		.brand img {
+			max-width: 100%;
+			max-height: 100%;
+			width: auto;
+			height: auto;
+			object-fit: contain;
+			filter: brightness(1.05) contrast(1.02);
+		}
+		
+		.brand-text {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+		}
+		
+		.title {
+			font-size: 20px;
+			font-weight: 800;
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			letter-spacing: 0.5px;
+		}
+		
+		.brand-slogan {
+			font-size: 11px;
+			color: #666;
+			font-weight: 600;
+			letter-spacing: 2px;
+			text-transform: uppercase;
+			text-align: center;
+			margin-top: 4px;
+		}
+		
+		/* 侧边栏样式 */
+		.sidebar {
+			position: fixed;
+			left: 0;
+			top: 80px;
+			width: 320px;
+			height: calc(100vh - 80px);
+			background: rgba(255, 255, 255, 0.6);
+			backdrop-filter: blur(20px);
+			border-right: 1px solid rgba(62, 146, 204, 0.08);
+			box-shadow: 2px 0 10px rgba(0, 0, 0, 0.03);
+			overflow-y: auto;
+			padding: 24px;
+			z-index: 98;
+			transition: transform 0.3s ease;
+		}
+		
+		.sidebar-section {
+			margin-bottom: 32px;
+			padding-bottom: 24px;
+			border-bottom: 1px solid rgba(62, 146, 204, 0.08);
+		}
+		
+		.sidebar-section:last-child {
+			border-bottom: none;
+		}
+		
+		.sidebar-title {
+			font-size: 18px;
+			font-weight: 700;
+			color: #0A2463;
+			margin-bottom: 16px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		
+		.team-info {
+			text-align: center;
+			margin-bottom: 20px;
+		}
+		
+		.team-name {
+			font-size: 24px;
+			font-weight: 800;
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin-bottom: 8px;
+		}
+		
+		.team-desc {
+			font-size: 13px;
+			color: #666;
+			line-height: 1.6;
+		}
+		
+		.partners-grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 12px;
+			margin-top: 12px;
+		}
+		
+		.partner-logo {
+			width: 100%;
+			height: 60px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.2s ease;
+			opacity: 0.85;
+			background: rgba(255, 255, 255, 0.4);
+			border-radius: 8px;
+			padding: 8px;
+			border: 1px solid rgba(62, 146, 204, 0.06);
+		}
+		
+		.partner-logo:hover {
+			opacity: 1;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(62, 146, 204, 0.2);
+			background: rgba(62, 146, 204, 0.08);
+		}
+		
+		.partner-logo img {
+			max-width: 100%;
+			max-height: 100%;
+			object-fit: contain;
+		}
+		
+		.contact-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 12px;
+			font-size: 14px;
+			color: #555;
+		}
+		
+		.contact-item i {
+			width: 24px;
+			color: #3E92CC;
+			font-size: 16px;
+		}
+		
+		.faq-item {
+			padding: 12px 16px;
+			background: rgba(255, 255, 255, 0.5);
+			border-radius: 8px;
+			margin-bottom: 10px;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			border: 1px solid rgba(62, 146, 204, 0.08);
+			font-size: 14px;
+			color: #333;
+		}
+		
+		.faq-item:hover {
+			background: rgba(62, 146, 204, 0.1);
+			transform: translateX(4px);
+			border-color: rgba(62, 146, 204, 0.3);
+			box-shadow: 0 2px 8px rgba(62, 146, 204, 0.15);
+		}
+		
+		.faq-item:active {
+			transform: translateX(2px);
+		}
+		
+		.header-right {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+		
+		.back-home-btn {
+			padding: 10px 20px;
+			background: #0A2463;
+			border: 1px solid rgba(62, 146, 204, 0.3);
+			border-radius: 10px;
+			color: #ffffff;
+			text-decoration: none;
+			font-size: 14px;
+			font-weight: 600;
+			transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		
+		.back-home-btn:hover {
+			background: #3E92CC;
+			transform: translateX(-3px);
+			box-shadow: 0 4px 12px rgba(62, 146, 204, 0.3);
+		}
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+			height: calc(100vh - 80px);
+			display: grid;
+			grid-template-rows: 1fr auto;
+			padding: 0 24px;
+			margin-left: 340px;
+			position: relative;
+			z-index: 1;
+		}
+		
+		.chat {
+			padding: 32px 0;
+			overflow-y: auto;
+			scroll-behavior: smooth;
+		}
+		
+		/* 自定义滚动条 */
+		.chat::-webkit-scrollbar {
+			width: 10px;
+		}
+		
+		.chat::-webkit-scrollbar-track {
+			background: rgba(255, 255, 255, 0.02);
+			border-radius: 5px;
+			margin: 8px 0;
+		}
+		
+		.chat::-webkit-scrollbar-thumb {
+			background: linear-gradient(135deg, rgba(62, 146, 204, 0.5), rgba(255, 215, 0, 0.5));
+			border-radius: 5px;
+		}
+		
+		.chat::-webkit-scrollbar-thumb:hover {
+			background: linear-gradient(135deg, rgba(62, 146, 204, 0.7), rgba(255, 215, 0, 0.7));
+		}
+		
+		.msg {
+			display: grid;
+			grid-template-columns: 48px 1fr;
+			gap: 16px;
+			padding: 20px;
+			border-radius: 12px;
+			margin: 16px 0;
+			background: rgba(255, 255, 255, 0.9);
+			backdrop-filter: blur(8px);
+			border: 1px solid rgba(62, 146, 204, 0.2);
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+			animation: fadeInUp 0.25s ease-out;
+			transition: all 0.2s ease-out;
+		}
+		
+		.msg:hover {
+			border-color: rgba(62, 146, 204, 0.4);
+			box-shadow: 0 4px 12px rgba(62, 146, 204, 0.15);
+			transform: translateY(-2px);
+		}
+		
+		.msg.user {
+			background: rgba(62, 146, 204, 0.06);
+			border-color: rgba(62, 146, 204, 0.15);
+		}
+		
+		.msg.assistant {
+			background: rgba(255, 255, 255, 0.7);
+			border-color: rgba(255, 215, 0, 0.12);
+		}
+		
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		
+		.avatar {
+			width: 48px;
+			height: 48px;
+			border-radius: 12px;
+			background: #ffffff;
+			display: grid;
+			place-items: center;
+			font-size: 24px;
+			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+			overflow: hidden;
+		}
+		
+		.msg.user .avatar {
+			background: linear-gradient(135deg, #3E92CC, #0A2463);
+			box-shadow: 0 2px 8px rgba(62, 146, 204, 0.3);
+		}
+		
+		.content {
+			white-space: pre-wrap;
+			line-height: 1.7;
+			color: #333;
+			font-size: 14px;
+			position: relative;
+		}
+		
+		/* Markdown样式增强 */
+		.content h1, .content h2, .content h3 {
+			margin: 24px 0 14px 0;
+			font-weight: 700;
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			position: relative;
+			padding-left: 12px;
+		}
+		
+		.content h2::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 4px;
+			height: 20px;
+			background: linear-gradient(135deg, #FFD700, #3E92CC);
+			border-radius: 2px;
+		}
+		
+		.content h1 { font-size: 26px; }
+		.content h2 { font-size: 22px; }
+		.content h3 { font-size: 19px; }
+		
+		.content hr {
+			border: none;
+			height: 2px;
+			background: linear-gradient(90deg, transparent, rgba(62, 146, 204, 0.5), transparent);
+			margin: 24px 0;
+		}
+		
+		.content blockquote {
+			border-left: 4px solid rgba(62, 146, 204, 0.5);
+			background: rgba(62, 146, 204, 0.08);
+			margin: 16px 0;
+			padding: 12px 16px;
+			color: #666;
+			font-size: 14px;
+			border-radius: 8px;
+		}
+		
+		.content table {
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+			margin: 0;
+			background: #ffffff;
+			border: 2px solid rgba(62, 146, 204, 0.3);
+			border-radius: 14px;
+			overflow: hidden;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+		}
+
+		.recommend-table-wrapper {
+			width: 100%;
+			display: flex;
+			justify-content: center;
+			margin: 24px 0;
+			padding: 0 8px;
+		}
+
+		.recommend-table-wrapper table {
+			width: auto;
+			max-width: 100%;
+			min-width: min(900px, 100%);
+		}
+		
+		.content th {
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			color: #ffffff;
+			font-weight: 700;
+			padding: 16px 18px;
+			text-align: left;
+			border-bottom: 2px solid rgba(255, 215, 0, 0.4);
+			font-size: 13px;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+		}
+		
+		.content td {
+			padding: 14px 18px;
+			border-bottom: 1px solid rgba(62, 146, 204, 0.15);
+			font-size: 14px;
+			transition: background 0.12s ease-out;
+			color: #333;
+			background: #ffffff;
+		}
+		
+		.content tr:hover td {
+			background: rgba(62, 146, 204, 0.08);
+		}
+		
+		.content tr:last-child td {
+			border-bottom: none;
+		}
+		
+		.content strong {
+			color: #0A2463;
+			font-weight: 700;
+		}
+		
+		.content em {
+			color: var(--subtext);
+			font-style: italic;
+		}
+		
+		.content ul, .content ol {
+			margin: 8px 0;
+			padding-left: 20px;
+		}
+		
+		.content li {
+			margin: 4px 0;
+		}
+		.hint { color: var(--text-secondary); font-size: 12px; margin: 8px 0 0 70px; }
+		
+		/* 输入区域 */
+		.form {
+			display: flex;
+			gap: 14px;
+			padding: 24px;
+			border-top: 1px solid rgba(62, 146, 204, 0.2);
+			background: rgba(255, 255, 255, 0.98);
+			backdrop-filter: blur(20px);
+			box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+			position: relative;
+			z-index: 1;
+		}
+		
+		.input {
+			flex: 1;
+			resize: none;
+			padding: 16px 20px;
+			border-radius: 16px;
+			border: 1px solid rgba(62, 146, 204, 0.3);
+			outline: none;
+			background: rgba(255, 255, 255, 0.95);
+			color: #333;
+			max-height: 200px;
+			min-height: 56px;
+			font-size: 15px;
+			line-height: 1.6;
+			transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+			font-family: inherit;
+		}
+		
+		.input::placeholder {
+			color: #999;
+		}
+		
+		.input:focus {
+			border-color: #0A2463;
+			box-shadow: 
+				0 0 0 3px rgba(62, 146, 204, 0.15),
+				0 2px 8px rgba(62, 146, 204, 0.2);
+			background: #ffffff;
+		}
+		
+		.btn {
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			border: 1px solid rgba(255, 215, 0, 0.3);
+			color: white;
+			padding: 0 32px;
+			border-radius: 14px;
+			cursor: pointer;
+			font-weight: 700;
+			min-width: 110px;
+			height: 56px;
+			font-size: 15px;
+			transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+			position: relative;
+			overflow: hidden;
+			box-shadow: 0 4px 16px rgba(10, 36, 99, 0.3);
+		}
+		
+		.btn::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+			transition: left 0.4s ease-out;
+		}
+		
+		.btn:hover::before {
+			left: 100%;
+		}
+		
+		.btn:hover:not([disabled]) {
+			background: linear-gradient(135deg, #3E92CC, #0A2463);
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(62, 146, 204, 0.4);
+		}
+		
+		.btn[disabled] {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+		
+		.small { font-size: 12px; color: var(--text-secondary); }
+		
+		/* 消息动画 */
+		.msg {
+			animation: fadeInUp 0.3s ease-out;
+		}
+		
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		
+		/* 打字效果 */
+		.typing-indicator {
+			display: inline-flex;
+			gap: 6px;
+			align-items: center;
+			padding: 8px 12px;
+			background: rgba(62, 146, 204, 0.06);
+			border-radius: 999px;
+			border: 1px solid rgba(62, 146, 204, 0.15);
+		}
+		
+		.typing-dot {
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #3E92CC, #0A2463);
+			box-shadow: 0 0 10px rgba(62, 146, 204, 0.4);
+			animation: typingBounce 1.4s infinite;
+		}
+		
+		.typing-dot:nth-child(2) {
+			animation-delay: 0.2s;
+		}
+		
+		.typing-dot:nth-child(3) {
+			animation-delay: 0.4s;
+		}
+		
+		.typing-text {
+			font-size: 12px;
+			color: #6b7280;
+			white-space: nowrap;
+		}
+		
+		@keyframes typing {
+			0%, 60%, 100% {
+				transform: translateY(0);
+				opacity: 0.7;
+			}
+			30% {
+				transform: translateY(-10px);
+				opacity: 1;
+			}
+		}
+		
+		/* 输入框自动调整 */
+		.input {
+			transition: all 0.2s ease;
+		}
+		
+		.input:focus {
+			transform: scale(1.01);
+		}
+		
+		/* 消息气泡悬停效果 */
+		.msg:hover {
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+			transform: translateX(2px);
+			transition: all 0.2s ease;
+		}
+		
+		/* 滚动条样式 */
+		.chat::-webkit-scrollbar {
+			width: 6px;
+		}
+		
+		.chat::-webkit-scrollbar-track {
+			background: transparent;
+		}
+		
+		.chat::-webkit-scrollbar-thumb {
+			background: rgba(0, 0, 0, 0.2);
+			border-radius: 3px;
+		}
+		
+		.chat::-webkit-scrollbar-thumb:hover {
+			background: rgba(0, 0, 0, 0.3);
+		}
+		
+		/* 用户信息表单样式 */
+		.user-info-form {
+			max-width: 720px;
+			margin: 40px auto;
+			padding: 40px;
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border: 2px solid rgba(62, 146, 204, 0.2);
+			border-radius: 20px;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+			position: relative;
+			z-index: 1;
+			animation: fadeInUp 0.3s ease-out;
+		}
+		
+		.user-info-form h2 {
+			font-size: 32px;
+			font-weight: 900;
+			text-align: center;
+			margin-bottom: 12px;
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+		
+		.user-info-form p {
+			text-align: center;
+			color: #666;
+			margin-bottom: 36px;
+			font-size: 14px;
+			line-height: 1.6;
+		}
+		
+		.form-group {
+			margin-bottom: 24px;
+		}
+		
+		.form-group label {
+			display: block;
+			font-size: 14px;
+			font-weight: 600;
+			color: #0A2463;
+			margin-bottom: 8px;
+		}
+		
+		.form-group select,
+		.form-group input[type="number"] {
+			width: 100%;
+			padding: 12px 16px;
+			background: rgba(255, 255, 255, 0.95);
+			border: 1px solid rgba(62, 146, 204, 0.3);
+			border-radius: 8px;
+			color: #333;
+			font-size: 15px;
+			transition: none;
+			font-family: inherit;
+		}
+		
+		.form-group select:focus,
+		.form-group input[type="number"]:focus {
+			outline: none;
+			border-color: #0A2463;
+			box-shadow: 0 0 0 2px rgba(62, 146, 204, 0.15);
+			background: #ffffff;
+		}
+		
+		.form-group h3 {
+			font-size: 20px;
+			font-weight: 700;
+			margin: 36px 0 24px 0;
+			padding-bottom: 12px;
+			border-bottom: 2px solid rgba(62, 146, 204, 0.3);
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+		
+		.range-container {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		
+		.range-value {
+			min-width: 55px;
+			text-align: center;
+			padding: 8px 14px;
+			background: rgba(62, 146, 204, 0.1);
+			border-radius: 8px;
+			font-weight: 700;
+			color: #0A2463;
+			font-size: 14px;
+			border: 1px solid rgba(62, 146, 204, 0.3);
+		}
+		
+		.range-container input[type="range"] {
+			flex: 1;
+			height: 8px;
+			-webkit-appearance: none;
+			appearance: none;
+			background: rgba(62, 146, 204, 0.2);
+			border-radius: 4px;
+			outline: none;
+		}
+		
+		.range-container input[type="range"]::-webkit-slider-thumb {
+			-webkit-appearance: none;
+			appearance: none;
+			width: 20px;
+			height: 20px;
+			background: linear-gradient(135deg, #FFD700, #3E92CC);
+			border-radius: 50%;
+			cursor: pointer;
+			box-shadow: 0 2px 8px rgba(62, 146, 204, 0.4);
+			transition: none;
+		}
+		
+		.range-container input[type="range"]::-webkit-slider-thumb:hover {
+			box-shadow: 0 4px 12px rgba(62, 146, 204, 0.5);
+		}
+		
+		.range-container input[type="range"]::-moz-range-thumb {
+			width: 20px;
+			height: 20px;
+			background: linear-gradient(135deg, #FFD700, #3E92CC);
+			border-radius: 50%;
+			cursor: pointer;
+			border: none;
+			box-shadow: 0 2px 8px rgba(62, 146, 204, 0.4);
+		}
+		
+		.range-labels {
+			display: flex;
+			justify-content: space-between;
+			font-size: 12px;
+			color: var(--text-secondary);
+			margin-top: 6px;
+		}
+		
+		.submit-form-btn {
+			width: 100%;
+			padding: 18px;
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			border: 2px solid rgba(255, 215, 0, 0.3);
+			color: white;
+			border-radius: 14px;
+			font-size: 17px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+			margin-top: 32px;
+			box-shadow: 0 8px 24px rgba(10, 36, 99, 0.4);
+			position: relative;
+			overflow: hidden;
+		}
+		
+		.submit-form-btn::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+			transition: left 0.4s ease-out;
+		}
+		
+		.submit-form-btn:hover::before {
+			left: 100%;
+		}
+		
+		.submit-form-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 12px 36px rgba(62, 146, 204, 0.6);
+		}
+		
+		.submit-form-btn i {
+			margin-right: 10px;
+		}
+		
+		/* 详细解释按钮样式优化 */
+		.explanation-buttons {
+			margin-top: 28px !important;
+			padding: 24px !important;
+			background: linear-gradient(135deg, rgba(62, 146, 204, 0.08), rgba(255, 215, 0, 0.05)) !important;
+			border: 1px solid rgba(62, 146, 204, 0.25) !important;
+			border-radius: 14px !important;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+		}
+		
+		.explanation-buttons strong {
+			display: block !important;
+			margin-bottom: 16px !important;
+			color: #0A2463 !important;
+			font-size: 16px !important;
+			font-weight: 700 !important;
+		}
+		
+		.explain-btn {
+			display: inline-block !important;
+			margin: 6px !important;
+			padding: 12px 24px !important;
+			background: linear-gradient(135deg, #0A2463 0%, #3E92CC 100%) !important;
+			border: 1px solid rgba(255, 215, 0, 0.3) !important;
+			color: white !important;
+			border-radius: 10px !important;
+			cursor: pointer !important;
+			font-size: 14px !important;
+			font-weight: 600 !important;
+			transition: transform 0.12s ease-out, box-shadow 0.12s ease-out !important;
+			position: relative !important;
+			overflow: hidden !important;
+			box-shadow: 0 4px 12px rgba(10, 36, 99, 0.3) !important;
+		}
+		
+		.explain-btn i {
+			margin-right: 8px !important;
+		}
+		
+		/* 响应式设计 */
+		@media (max-width: 768px) {
+			.header {
+				padding: 14px 20px;
+			}
+			
+			.brand {
+				width: 44px;
+				height: 44px;
+			}
+			
+			.brand-name {
+				font-size: 18px;
+			}
+			
+			.partners {
+				display: none;
+			}
+			
+			.container {
+				padding: 0 16px;
+			}
+			
+			.msg {
+				grid-template-columns: 44px 1fr;
+				gap: 14px;
+				padding: 18px;
+			}
+			
+			.avatar {
+				width: 44px;
+				height: 44px;
+				font-size: 22px;
+				overflow: hidden;
+			}
+			
+			.user-info-form {
+				margin: 20px;
+				padding: 24px;
+			}
+		}
+		
+		.hidden {
+			display: none !important;
+		}
+		/* 登录/注册弹窗样式 */
+		.auth-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.7);
+			backdrop-filter: blur(8px);
+			z-index: 1000;
+			align-items: center;
+			justify-content: center;
+		}
+		
+		.auth-modal.show {
+			display: flex;
+		}
+		
+		.auth-box {
+			background: #ffffff;
+			padding: 40px;
+			border-radius: 20px;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+			width: 90%;
+			max-width: 420px;
+			animation: slideIn 0.3s ease-out;
+		}
+		
+		@keyframes slideIn {
+			from {
+				opacity: 0;
+				transform: translateY(-30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		
+		.auth-box h2 {
+			font-size: 28px;
+			font-weight: 800;
+			margin-bottom: 8px;
+			background: linear-gradient(90deg, #3E92CC, #0A2463);
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			text-align: center;
+		}
+		
+		.auth-box p {
+			text-align: center;
+			color: #666;
+			margin-bottom: 30px;
+			font-size: 14px;
+		}
+		
+		.auth-form-group {
+			margin-bottom: 20px;
+		}
+		
+		.auth-form-group label {
+			display: block;
+			color: #0A2463;
+			font-weight: 600;
+			margin-bottom: 8px;
+			font-size: 14px;
+		}
+		
+		.auth-form-group input {
+			width: 100%;
+			padding: 12px 16px;
+			border: 1px solid rgba(62, 146, 204, 0.3);
+			border-radius: 8px;
+			font-size: 15px;
+			transition: border-color 0.2s, box-shadow 0.2s;
+		}
+		
+		.auth-form-group input:focus {
+			outline: none;
+			border-color: #0A2463;
+			box-shadow: 0 0 0 3px rgba(62, 146, 204, 0.15);
+		}
+		
+		.auth-btn {
+			width: 100%;
+			padding: 14px;
+			background: linear-gradient(135deg, #0A2463, #3E92CC);
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-size: 16px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: transform 0.2s, box-shadow 0.2s;
+			margin-top: 10px;
+		}
+		
+		.auth-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(10, 36, 99, 0.4);
+		}
+		
+		.auth-btn:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+		
+		.auth-switch {
+			text-align: center;
+			margin-top: 20px;
+			color: #666;
+			font-size: 14px;
+		}
+		
+		.auth-switch a {
+			color: #0A2463;
+			font-weight: 600;
+			cursor: pointer;
+			text-decoration: none;
+		}
+		
+		.auth-switch a:hover {
+			text-decoration: underline;
+		}
+		
+		.auth-error {
+			background: rgba(239, 68, 68, 0.1);
+			color: #dc2626;
+			padding: 10px;
+			border-radius: 8px;
+			margin-bottom: 15px;
+			font-size: 14px;
+			display: none;
+		}
+		
+		.auth-error.show {
+			display: block;
+		}
+		
+		.close-modal {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			background: rgba(0, 0, 0, 0.05);
+			border: none;
+			cursor: pointer;
+			font-size: 20px;
+			color: #666;
+			transition: background 0.2s;
+		}
+		
+		.close-modal:hover {
+			background: rgba(0, 0, 0, 0.1);
+		}
+		
+		/* 用户信息栏 */
+		.user-info-bar {
+			display: none;
+			align-items: center;
+			gap: 12px;
+			padding: 8px 16px;
+			background: rgba(62, 146, 204, 0.1);
+			border-radius: 8px;
+		}
+		
+		.user-info-bar.show {
+			display: flex;
+		}
+		
+		.user-avatar {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #3E92CC, #0A2463);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-weight: 700;
+			font-size: 14px;
+		}
+		
+		.user-name {
+			color: #0A2463;
+			font-weight: 600;
+			font-size: 14px;
+		}
+		
+		.user-menu {
+			position: relative;
+		}
+		
+		.user-menu-btn {
+			background: none;
+			border: none;
+			color: #0A2463;
+			cursor: pointer;
+			padding: 6px;
+			border-radius: 6px;
+			transition: none;
+		}
+		
+		.user-menu-btn:hover {
+			background: rgba(62, 146, 204, 0.1);
+		}
+		
+		.user-dropdown {
+			display: none;
+			position: absolute;
+			top: 100%;
+			right: 0;
+			margin-top: 8px;
+			background: white;
+			border: 1px solid rgba(62, 146, 204, 0.2);
+			border-radius: 8px;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+			min-width: 160px;
+			overflow: hidden;
+			opacity: 0;
+			transform: translateY(-10px);
+			pointer-events: none;
+		}
+		
+		.user-dropdown.show {
+			display: block;
+			opacity: 1;
+			transform: translateY(0);
+			pointer-events: auto;
+			animation: dropdownFadeIn 0.15s ease-out;
+		}
+		
+		@keyframes dropdownFadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		
+		.user-dropdown a,
+		.user-dropdown button {
+			display: block;
+			width: 100%;
+			padding: 12px 16px;
+			border: none;
+			background: none;
+			color: #333;
+			text-align: left;
+			cursor: pointer;
+			transition: none;
+			font-size: 14px;
+			text-decoration: none;
+		}
+		
+		.user-dropdown a:hover,
+		.user-dropdown button:hover {
+			background: rgba(62, 146, 204, 0.08);
+		}
+		
+	</style>
+</head>
+<body>
+	<!-- 登录/注册弹窗 -->
+	<div id="auth-modal" class="auth-modal">
+		<div class="auth-box" style="position: relative;">
+			<button class="close-modal" onclick="closeAuthModal()">×</button>
+			
+			<!-- 登录表单 -->
+			<div id="login-form" class="auth-form">
+				<h2>登录</h2>
+				<p>登录后使用完整AI顾问功能</p>
+				<div class="auth-error" id="login-error"></div>
+				<div class="auth-form-group">
+					<label>用户名</label>
+					<input type="text" id="login-username" placeholder="请输入用户名" required>
+				</div>
+				<div class="auth-form-group">
+					<label>密码</label>
+					<input type="password" id="login-password" placeholder="请输入密码" required>
+				</div>
+				<button class="auth-btn" onclick="handleLogin()">
+					<i class="fas fa-sign-in-alt"></i> 登录
+				</button>
+				<div class="auth-switch">
+					还没有账号？<a onclick="switchToRegister()">立即注册</a>
+				</div>
+			</div>
+			
+			<!-- 注册表单 -->
+			<div id="register-form" class="auth-form" style="display: none;">
+				<h2>注册账号</h2>
+				<p>创建账号，开启智能理财之旅</p>
+				<div class="auth-error" id="register-error"></div>
+				<div class="auth-form-group">
+					<label>用户名</label>
+					<input type="text" id="register-username" placeholder="至少3个字符" required>
+				</div>
+				<div class="auth-form-group">
+					<label>邮箱</label>
+					<input type="email" id="register-email" placeholder="your@email.com" required>
+				</div>
+				<div class="auth-form-group">
+					<label>密码</label>
+					<input type="password" id="register-password" placeholder="至少6个字符" required>
+				</div>
+				<div class="auth-form-group">
+					<label>确认密码</label>
+					<input type="password" id="register-password-confirm" placeholder="再次输入密码" required>
+				</div>
+				<button class="auth-btn" onclick="handleRegister()">
+					<i class="fas fa-user-plus"></i> 注册
+				</button>
+				<div class="auth-switch">
+					已有账号？<a onclick="switchToLogin()">立即登录</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="header">
+		<div class="header-left">
+			<!-- 公司Logo -->
+			<div class="logo-container">
+				<div class="brand">
+					<img src="/images/CashWise.png" alt="CashWise Logo">
+				</div>
+			</div>
+		</div>
+
+		<div class="header-right">
+			<!-- 未登录时显示登录按钮 -->
+			<button id="login-btn" class="back-home-btn" onclick="showAuthModal('login')" style="border: none; cursor: pointer;">
+				<i class="fas fa-user"></i>
+				登录
+			</button>
+			
+			<!-- 已登录时显示用户信息 -->
+			<div id="user-info-bar" class="user-info-bar">
+				<div class="user-avatar" id="user-avatar">U</div>
+				<span class="user-name" id="user-name">用户</span>
+				<div class="user-menu">
+					<button class="user-menu-btn" onclick="toggleUserMenu(event)">
+						<i class="fas fa-chevron-down"></i>
+					</button>
+					<div id="user-dropdown" class="user-dropdown">
+						<a href="/profile">
+							<i class="fas fa-user-circle"></i> 个人主页
+						</a>
+						<button onclick="editProfile()">
+							<i class="fas fa-edit"></i> 修改问卷
+						</button>
+						<button onclick="handleLogout()">
+							<i class="fas fa-sign-out-alt"></i> 登出
+						</button>
+					</div>
+				</div>
+			</div>
+			
+			<a href="/" class="back-home-btn">
+				<i class="fas fa-home"></i>
+				返回首页
+			</a>
+		</div>
+	</div>
+	
+	<!-- 侧边栏 -->
+	<div class="sidebar">
+		<!-- 团队信息 -->
+		<div class="sidebar-section">
+			<div class="team-info">
+				<div class="team-name">FeatureBang</div>
+				<div class="team-desc">AI驱动的金融理财产品推荐系统研发团队</div>
+			</div>
+		</div>
+		
+		<!-- 产品介绍 -->
+		<div class="sidebar-section">
+			<div class="sidebar-title">
+				<i class="fas fa-info-circle"></i>
+				产品介绍
+			</div>
+			<div class="team-desc">
+				CashWise是一款基于深度学习的智能理财推荐系统，通过MG-GAT图神经网络模型，为用户提供个性化的理财产品推荐服务。
+			</div>
+		</div>
+		
+		<!-- 常见问题 -->
+		<div class="sidebar-section">
+			<div class="sidebar-title">
+				<i class="fas fa-question-circle"></i>
+				常见问题
+			</div>
+			<div class="faq-item" onclick="sendFAQ('如何修改个人信息？')">
+				如何修改个人信息？
+			</div>
+			<div class="faq-item" onclick="sendFAQ('给我推荐理财产品')">
+				给我推荐理财产品
+			</div>
+		</div>
+		
+		<!-- 合作伙伴 -->
+		<div class="sidebar-section">
+			<div class="sidebar-title">
+				<i class="fas fa-handshake"></i>
+				合作伙伴
+			</div>
+			<div class="partners-grid">
+				<div class="partner-logo" title="SDS">
+					<img src="/images/sds.png" alt="SDS">
+				</div>
+				<div class="partner-logo" title="SFI">
+					<img src="/images/sfi.png" alt="SFI">
+				</div>
+				<div class="partner-logo" title="SME">
+					<img src="/images/sme.png" alt="SME">
+				</div>
+				<div class="partner-logo" title="IMBA">
+					<img src="/images/imba.png" alt="IMBA">
+				</div>
+				<div class="partner-logo" title="CUHKSZ">
+					<img src="/images/cuhksz.png" alt="CUHKSZ">
+				</div>
+			</div>
+		</div>
+		
+		<!-- 联系信息 -->
+		<div class="sidebar-section">
+			<div class="sidebar-title">
+				<i class="fas fa-envelope"></i>
+				联系信息
+			</div>
+			<div class="contact-item">
+				<i class="fas fa-envelope"></i>
+				<span>service@cashwise.com</span>
+			</div>
+			<div class="contact-item">
+				<i class="fas fa-phone"></i>
+				<span>400-XXX-8888</span>
+			</div>
+			<div class="contact-item">
+				<i class="fas fa-clock"></i>
+				<span>周一至周日 9:00-22:00</span>
+			</div>
+		</div>
+	</div>
+	
+	<!-- 免责声明 -->
+	<div style="background: rgba(255, 193, 7, 0.1); border-left: 4px solid #FFC107; padding: 12px 32px; text-align: center; margin-left: 320px;">
+		<p style="margin: 0; font-size: 12px; color: #666; line-height: 1.6;">
+			<i class="fas fa-info-circle" style="color: #FFC107;"></i>
+			本系统为Fintechathon深圳国际金融科技大赛参赛作品，所有数据均为模拟数据。
+			系统推荐仅供参考，不构成专业投资建议，不承担任何法律责任。投资有风险，决策需谨慎。
+		</p>
+	</div>
+	
+	<!-- 用户信息收集表单 -->
+	<div id="user-info-form" class="user-info-form">
+		<h2>完整用户信息评估</h2>
+		<p>为了为您提供最精准的理财建议，请填写以下详细信息（共23项核心信息）</p>
+		<form id="info-form">
+			<!-- 基础个人信息 -->
+			<h3>📋 基础个人信息</h3>
+			<div class="form-group">
+				<label>性别 *</label>
+				<select id="gender" required>
+					<option value="">请选择</option>
+					<option value="M">男</option>
+					<option value="F">女</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>年龄 *</label>
+				<input type="number" id="age" min="18" max="100" required placeholder="请输入年龄">
+			</div>
+			
+			<div class="form-group">
+				<label>教育程度 *</label>
+				<select id="education" required>
+					<option value="">请选择</option>
+					<option value="high_school">高中</option>
+					<option value="bachelor">本科</option>
+					<option value="graduate">硕士</option>
+					<option value="doctor">博士</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>职业 *</label>
+				<select id="occupation" required>
+					<option value="">请选择</option>
+					<option value="student">学生</option>
+					<option value="scientist">科研人员</option>
+					<option value="executive">企业高管</option>
+					<option value="self_employed">自由职业</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>婚姻状况 *</label>
+				<select id="marital_status" required>
+					<option value="">请选择</option>
+					<option value="single">单身</option>
+					<option value="married">已婚</option>
+					<option value="widowed">丧偶</option>
+					<option value="divorced">离异</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>邮编 *</label>
+				<input type="number" id="zip_code" required placeholder="请输入邮编">
+			</div>
+			
+			<div class="form-group">
+				<label>城市等级 *</label>
+				<select id="city_level" required>
+					<option value="">请选择</option>
+					<option value="1">一线城市</option>
+					<option value="2">二线城市</option>
+					<option value="3">三线城市</option>
+					<option value="4">四线城市</option>
+					<option value="5">五线城市</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>工作年限 *</label>
+				<input type="number" id="work_years" min="0" step="0.5" required placeholder="请输入工作年限（年）">
+			</div>
+
+			<!-- 财务信息 -->
+			<h3>💰 财务信息</h3>
+			<div class="form-group">
+				<label>年收入 *</label>
+				<input type="number" id="income" min="0" step="1000" required placeholder="请输入年收入（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>月收入 *</label>
+				<input type="number" id="monthly_income" min="0" step="100" required placeholder="请输入月收入（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>总资产 *</label>
+				<input type="number" id="total_assets" min="0" step="1000" required placeholder="请输入总资产（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>可投资资产 *</label>
+				<input type="number" id="investable_assets" min="0" step="1000" required placeholder="请输入可投资资产（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>月支出 *</label>
+				<input type="number" id="monthly_expense" min="0" step="100" required placeholder="请输入月支出（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>负债率 *</label>
+				<div class="range-container">
+					<span class="range-value" id="debt-ratio-value">0.1</span>
+					<input type="range" id="debt_ratio" min="0" max="1" step="0.01" value="0.1" required>
+				</div>
+				<div class="range-labels">
+					<span>0%</span>
+					<span>100%</span>
+				</div>
+			</div>
+			
+			<div class="form-group">
+				<label>信用分 *</label>
+				<input type="number" id="credit_score" min="300" max="850" required placeholder="请输入信用分（300-850）">
+			</div>
+			
+			<div class="form-group">
+				<label>信用卡额度 *</label>
+				<input type="number" id="credit_card_limit" min="0" step="1000" required placeholder="请输入信用卡额度（元）">
+			</div>
+			
+			<div class="form-group">
+				<label>房产状况 *</label>
+				<select id="property_status" required>
+					<option value="">请选择</option>
+					<option value="no_property">无房产</option>
+					<option value="one_property">一套房产</option>
+					<option value="multiple_properties">多套房产</option>
+				</select>
+			</div>
+
+			<!-- 投资偏好信息 -->
+			<h3>📈 投资偏好信息</h3>
+			<div class="form-group">
+				<label>投资经验 *</label>
+				<div class="range-container">
+					<span class="range-value" id="investment-experience-value">0.5</span>
+					<input type="range" id="investment_experience" min="0" max="1" step="0.1" value="0.5" required>
+				</div>
+				<div class="range-labels">
+					<span>无经验</span>
+					<span>专家级</span>
+				</div>
+			</div>
+			
+			<div class="form-group">
+				<label>风险承受能力 *</label>
+				<div class="range-container">
+					<span class="range-value" id="risk-tolerance-value">0.5</span>
+					<input type="range" id="risk_tolerance" min="0" max="1" step="0.1" value="0.5" required>
+				</div>
+				<div class="range-labels">
+					<span>保守</span>
+					<span>激进</span>
+				</div>
+			</div>
+			
+			<div class="form-group">
+				<label>投资目标 *</label>
+				<select id="investment_goal" required>
+					<option value="">请选择</option>
+					<option value="growth">增长型</option>
+					<option value="income">收益型</option>
+					<option value="balanced">平衡型</option>
+					<option value="speculative">投机型</option>
+				</select>
+			</div>
+			
+			<div class="form-group">
+				<label>投资经验年数 *</label>
+				<input type="number" id="investment_experience_years" min="0" step="0.5" required placeholder="请输入投资经验年数">
+			</div>
+			
+			<div class="form-group">
+				<label>投资偏好类型 *</label>
+				<select id="investment_preference_type" required>
+					<option value="">请选择</option>
+					<option value="conservative">保守型</option>
+					<option value="balanced">平衡型</option>
+					<option value="speculative">激进型</option>
+				</select>
+			</div>
+
+			<!-- 历史数据（新用户可填0） -->
+			<h3>📊 历史数据（新用户可全部填0）</h3>
+			<div class="form-group">
+				<label>历史总投资金额</label>
+				<input type="number" id="total_investment_amount" min="0" step="1000" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>平均持仓金额</label>
+				<input type="number" id="avg_position_amount" min="0" step="1000" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>换手率</label>
+				<input type="number" id="turnover_rate" min="0" step="0.1" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>止损频率</label>
+				<input type="number" id="stop_loss_frequency" min="0" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>距离上次交易天数</label>
+				<input type="number" id="days_since_last_transaction" min="0" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>逾期记录数</label>
+				<input type="number" id="overdue_records" min="0" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>贷款记录数</label>
+				<input type="number" id="loan_records" min="0" value="0" placeholder="新用户填0">
+			</div>
+			
+			<div class="form-group">
+				<label>还款能力</label>
+				<div class="range-container">
+					<span class="range-value" id="repayment-capacity-value">0.5</span>
+					<input type="range" id="repayment_capacity" min="0" max="1" step="0.1" value="0.5">
+				</div>
+				<div class="range-labels">
+					<span>低</span>
+					<span>高</span>
+				</div>
+			</div>
+			
+			<button type="submit" class="submit-form-btn">
+				<i class="fas fa-rocket"></i>
+				启动 AI 智能咨询
+			</button>
+		</form>
+	</div>
+	
+	<!-- 对话界面（初始隐藏） -->
+	<div id="chat-container" class="container hidden">
+		<div id="chat" class="chat"></div>
+		<form id="form" class="form">
+			<textarea id="input" class="input" placeholder="💬 请输入您的理财问题，例如：我想了解适合稳健型投资者的理财产品（回车发送，Shift+Enter 换行）"></textarea>
+			<button id="send" class="btn" type="submit">
+				<i class="fas fa-paper-plane"></i>
+				发送
+			</button>
+		</form>
+	</div>
+
+	<script>
+		// ============= 全局变量 =============
+		let userInfo = {};  // 存储用户信息
+		let currentUser = null;  // 当前登录用户
+		let hasLoadedProfile = false;  // 是否已加载用户问卷
+		
+		// 表单相关元素
+		const userInfoForm = document.getElementById('user-info-form');
+		const infoForm = document.getElementById('info-form');
+		const chatContainer = document.getElementById('chat-container');
+		
+		// 对话相关元素
+		const chat = document.getElementById('chat');
+		const form = document.getElementById('form');
+		const input = document.getElementById('input');
+		const sendBtn = document.getElementById('send');
+		
+		// 滑块实时更新
+		const sliders = [
+			{ slider: 'debt_ratio', value: 'debt-ratio-value', format: (v) => (v * 100).toFixed(0) + '%' },
+			{ slider: 'investment_experience', value: 'investment-experience-value', format: (v) => v },
+			{ slider: 'risk_tolerance', value: 'risk-tolerance-value', format: (v) => v },
+			{ slider: 'repayment_capacity', value: 'repayment-capacity-value', format: (v) => v }
+		];
+		
+		sliders.forEach(({ slider, value, format }) => {
+			const sliderEl = document.getElementById(slider);
+			const valueEl = document.getElementById(value);
+			if (sliderEl && valueEl) {
+				sliderEl.addEventListener('input', function() {
+					valueEl.textContent = format(this.value);
+				});
+			}
+		});
+		
+		function getAgeGroup(age) {
+			if (!age || age <= 0) return '';
+			if (age < 26) return '18-25';
+			if (age < 36) return '26-35';
+			if (age < 46) return '36-45';
+			if (age < 56) return '46-55';
+			if (age < 66) return '56-65';
+			return '66+';
+		}
+
+		function getRiskToleranceLevel(value) {
+			if (value === '' || value === null || value === undefined) return '';
+			const num = parseFloat(value);
+			if (isNaN(num)) return '';
+			if (num < 0.2) return 'C1';
+			if (num < 0.4) return 'C2';
+			if (num < 0.6) return 'C3';
+			if (num < 0.8) return 'C4';
+			return 'C5';
+		}
+
+		// 表单提交处理
+		infoForm.addEventListener('submit', async function(e) {
+			e.preventDefault();
+			
+			// 收集用户信息（23项核心信息）
+			userInfo = {
+				// 基础信息
+				gender: document.getElementById('gender').value,
+				age: parseInt(document.getElementById('age').value) || 0,
+				education: document.getElementById('education').value,
+				occupation: document.getElementById('occupation').value,
+				marital_status: document.getElementById('marital_status').value,
+				zip_code: parseInt(document.getElementById('zip_code').value) || 0,
+				city_level: parseInt(document.getElementById('city_level').value) || 0,
+				work_years: parseFloat(document.getElementById('work_years').value) || 0,
+				
+				// 财务信息
+				income: parseFloat(document.getElementById('income').value) || 0,
+				monthly_income: parseFloat(document.getElementById('monthly_income').value) || 0,
+				annual_income: parseFloat(document.getElementById('income').value) || 0, // 等于income
+				total_assets: parseFloat(document.getElementById('total_assets').value) || 0,
+				investable_assets: parseFloat(document.getElementById('investable_assets').value) || 0,
+				monthly_expense: parseFloat(document.getElementById('monthly_expense').value) || 0,
+				debt_ratio: parseFloat(document.getElementById('debt_ratio').value) || 0,
+				credit_score: parseFloat(document.getElementById('credit_score').value) || 0,
+				credit_card_limit: parseFloat(document.getElementById('credit_card_limit').value) || 0,
+				property_status: document.getElementById('property_status').value,
+				
+				// 投资偏好
+				investment_experience: parseFloat(document.getElementById('investment_experience').value) || 0,
+				risk_tolerance: parseFloat(document.getElementById('risk_tolerance').value) || 0,
+				investment_goal: document.getElementById('investment_goal').value,
+				investment_experience_years: parseFloat(document.getElementById('investment_experience_years').value) || 0,
+				investment_preference_type: document.getElementById('investment_preference_type').value,
+				
+				// 历史数据
+				total_investment_amount: parseFloat(document.getElementById('total_investment_amount').value) || 0,
+				avg_position_amount: parseFloat(document.getElementById('avg_position_amount').value) || 0,
+				turnover_rate: parseFloat(document.getElementById('turnover_rate').value) || 0,
+				stop_loss_frequency: parseInt(document.getElementById('stop_loss_frequency').value) || 0,
+				days_since_last_transaction: parseInt(document.getElementById('days_since_last_transaction').value) || 0,
+				overdue_records: parseInt(document.getElementById('overdue_records').value) || 0,
+				loan_records: parseInt(document.getElementById('loan_records').value) || 0,
+				repayment_capacity: parseFloat(document.getElementById('repayment_capacity').value) || 0.5,
+
+				// 派生字段（用于匹配相似用户）
+				age_group: getAgeGroup(parseInt(document.getElementById('age').value)),
+				risk_tolerance_level: getRiskToleranceLevel(document.getElementById('risk_tolerance').value)
+			};
+			
+			// 验证必填字段
+			const requiredFields = [
+				'gender', 'age', 'education', 'occupation', 'marital_status', 'zip_code', 'city_level', 'work_years',
+				'income', 'monthly_income', 'total_assets', 'investable_assets', 'monthly_expense', 'debt_ratio', 
+				'credit_score', 'credit_card_limit', 'property_status', 'investment_experience', 'risk_tolerance', 
+				'investment_goal', 'investment_experience_years', 'investment_preference_type'
+			];
+			
+			const missingFields = requiredFields.filter(field => {
+				const value = userInfo[field];
+				return value === '' || value === null || value === undefined || (typeof value === 'number' && isNaN(value));
+			});
+			
+			if (missingFields.length > 0) {
+				alert('请填写所有必填项（标有*的字段）');
+				return;
+			}
+			
+			// 保存问卷信息到数据库
+			if (currentUser) {
+				try {
+					console.log('正在保存用户问卷到数据库...');
+					
+					// 过滤掉数据库不需要的字段
+					const profileToSave = { ...userInfo };
+					delete profileToSave.annual_income;  // 冗余字段，数据库不存储
+					
+					const res = await fetch('/api/profile', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify(profileToSave)
+					});
+					
+					const data = await res.json();
+					if (!res.ok) {
+						console.error('保存用户信息失败:', data);
+						alert('保存失败：' + (data.error || '未知错误'));
+					} else {
+						console.log('✓ 用户信息已保存到数据库:', data);
+					}
+				} catch (err) {
+					console.error('保存用户信息出错:', err);
+					alert('保存出错：' + err.message);
+				}
+			} else {
+				console.warn('用户未登录，问卷信息未保存到数据库');
+			}
+			
+			// 隐藏表单，显示对话界面
+			userInfoForm.classList.add('hidden');
+			chatContainer.classList.remove('hidden');
+			
+			// 生成个性化欢迎消息
+			const welcomeMsg = generateWelcomeMessage(userInfo);
+			const welcome = document.createElement('div');
+			welcome.className = 'msg assistant';
+			welcome.innerHTML = `
+				<div class="avatar"><img src="/images/CashWise.png" alt="CashWise" style="width: 100%; height: 100%; object-fit: contain; display: block;"></div>
+				<div class="content">${escapeHtml(welcomeMsg)}</div>
+			`;
+			chat.appendChild(welcome);
+			
+			// 页面加载动画
+			setTimeout(() => {
+				welcome.style.opacity = '0';
+				welcome.style.transform = 'translateY(20px)';
+				setTimeout(() => {
+					welcome.style.transition = 'all 0.5s ease-out';
+					welcome.style.opacity = '1';
+					welcome.style.transform = 'translateY(0)';
+				}, 100);
+			}, 100);
+		});
+		
+		// 生成个性化欢迎消息
+		function generateWelcomeMessage(info) {
+			const genderMap = {'M': '男', 'F': '女'};
+			const educationMap = {
+				'high_school': '高中',
+				'bachelor': '本科',
+				'graduate': '硕士',
+				'doctor': '博士'
+			};
+			const occupationMap = {
+				'student': '学生',
+				'scientist': '科研人员',
+				'executive': '企业高管',
+				'self_employed': '自由职业'
+			};
+			const goalMap = {
+				'growth': '增长型',
+				'income': '收益型',
+				'balanced': '平衡型',
+				'speculative': '投机型'
+			};
+			const preferenceMap = {
+				'conservative': '保守型',
+				'balanced': '平衡型',
+				'speculative': '激进型'
+			};
+			
+			return `您好！我是CashWise的智能理财顾问。\n\n根据您填写的详细信息：\n\n【基础信息】\n• 性别：${genderMap[info.gender] || '未知'}\n• 年龄：${info.age}岁\n• 教育程度：${educationMap[info.education] || '未知'}\n• 职业：${occupationMap[info.occupation] || '未知'}\n• 工作年限：${info.work_years}年\n\n【财务状况】\n• 年收入：${info.income.toLocaleString()}元\n• 月收入：${info.monthly_income.toLocaleString()}元\n• 总资产：${info.total_assets.toLocaleString()}元\n• 可投资资产：${info.investable_assets.toLocaleString()}元\n• 信用分：${info.credit_score}\n\n【投资偏好】\n• 投资经验：${(info.investment_experience * 10).toFixed(1)}/10\n• 风险承受能力：${(info.risk_tolerance * 10).toFixed(1)}/10\n• 投资目标：${goalMap[info.investment_goal] || '未知'}\n• 投资偏好：${preferenceMap[info.investment_preference_type] || '未知'}\n• 投资经验年数：${info.investment_experience_years}年\n\n我将基于您的详细个人情况，为您提供精准的个性化理财建议。我可以为您提供：\n• 基于您财务状况的个性化产品推荐\n• 专业的投资建议和风险评估\n• 适合您风险偏好的投资组合建议\n• 市场分析和趋势解读\n• 金融知识解答\n\n请告诉我您的理财需求或问题，我会为您提供专业的建议。`;
+		}
+
+		function appendMessage(role, text, showTyping = false) {
+			const wrap = document.createElement('div');
+			wrap.className = 'msg ' + (role === 'user' ? 'user' : 'assistant');
+			
+			if (showTyping && role === 'assistant') {
+				wrap.innerHTML = `
+					<div class="avatar"><img src="/images/CashWise.png" alt="CashWise" style="width: 100%; height: 100%; object-fit: contain; display: block;"></div>
+					<div class="content">
+						<div class="typing-indicator">
+							<div class="typing-dot"></div>
+							<div class="typing-dot"></div>
+							<div class="typing-dot"></div>
+							<span class="typing-text">CashWise 正在为你分析问题并生成专业建议…</span>
+						</div>
+					</div>
+				`;
+			} else {
+				// 对于助手消息使用Markdown解析，用户消息保持原样
+				const content = role === 'assistant' ? parseMarkdown(text) : escapeHtml(text);
+				wrap.innerHTML = `
+					<div class="avatar">${role === 'user' ? '👤' : '<img src="/images/CashWise.png" alt="CashWise" style="width: 100%; height: 100%; object-fit: contain; display: block;">'}</div>
+					<div class="content">${content}</div>
+				`;
+			}
+			
+			chat.appendChild(wrap);
+			chat.scrollTop = chat.scrollHeight;
+			return wrap;
+		}
+
+		function escapeHtml(str) {
+			return str
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#039;');
+		}
+		
+		// 简洁的Markdown解析器
+		function parseMarkdown(text) {
+			// 处理包裹推荐表格的容器
+			const wrappedTableRegex = /<div class="recommend-table-wrapper">\n([\s\S]+?)\n<\/div>/g;
+			text = text.replace(wrappedTableRegex, function(match, innerMarkdown) {
+				const tableHtml = convertMarkdownTableToHtml(innerMarkdown.trim());
+				return `<div class="recommend-table-wrapper">${tableHtml}</div>`;
+			});
+			
+			// 先处理未包裹的表格（在转义HTML之前）
+			const tableRegex = /\|(.+)\|\n\|(.+)\|\n((?:\|.+\|\n?)*)/g;
+			text = text.replace(tableRegex, function(match) {
+				return convertMarkdownTableToHtml(match);
+			});
+			
+			// 简化的HTML转义（跳过已处理的表格标签）
+			if (!text.includes('<table>')) {
+				text = escapeHtml(text);
+			}
+			
+			// 处理标题（去除emoji）
+			text = text.replace(/^### (.*)$/gm, function(match, title) {
+				const cleanTitle = title.replace(/[🔍💡🎯⚠️📊📢🚨]/g, '').trim();
+				return `<h3>${cleanTitle}</h3>`;
+			});
+			text = text.replace(/^## (.*)$/gm, function(match, title) {
+				const cleanTitle = title.replace(/[🔍💡🎯⚠️📊📢🚨🏆]/g, '').trim();
+				return `<h2>${cleanTitle}</h2>`;
+			});
+			
+			// 处理分割线
+			text = text.replace(/^---$/gm, '<hr>');
+			
+			// 处理粗体
+			text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+			
+			// 处理列表
+			text = text.replace(/^- (.*$)/gm, '<li>$1</li>');
+			
+			// 包装连续的li为ul
+			text = text.replace(/(<li>.*?<\/li>\s*)+/gs, function(match) {
+				return '<ul>' + match + '</ul>';
+			});
+			
+			// 处理换行
+			text = text.replace(/\n/g, '<br>');
+			
+			return text;
+		}
+		
+		function convertMarkdownTableToHtml(markdown) {
+			const match = markdown.match(/\|(.+)\|\n\|(.+)\|\n([\s\S]+)/);
+			if (!match) return markdown;
+			const [, header, separator, rows] = match;
+			let tableHtml = '<table>';
+			const headers = header.split('|').map(h => h.trim()).filter(h => h);
+			tableHtml += '<thead><tr>' + headers.map(h => `<th>${h.replace(/[🏷️🏢⚡💰📈⏰💵⚠️👥]/g, '').trim()}</th>`).join('') + '</tr></thead>';
+			tableHtml += '<tbody>';
+			const rowLines = rows.trim().split('\n');
+			rowLines.forEach(row => {
+				if (row.trim()) {
+					const cells = row.split('|').map(c => c.trim()).filter(c => c);
+					tableHtml += '<tr>' + cells.map(cell => `<td>${cell.replace(/<br\/>/g, '<br>')}</td>`).join('') + '</tr>';
+				}
+			});
+			tableHtml += '</tbody></table>';
+			return tableHtml;
+		}
+
+		function setLoading(loading) {
+			sendBtn.disabled = loading;
+			if (loading) {
+				sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI思考中';
+			} else {
+				sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 发送';
+			}
+		}
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const text = input.value.trim();
+			if (!text) return;
+			
+			// 添加用户消息
+			appendMessage('user', text);
+			input.value = '';
+			setLoading(true);
+
+			// 显示打字指示器
+			const placeholder = appendMessage('assistant', '', true);
+			const contentDiv = placeholder.querySelector('.content');
+
+			try {
+				// 构建包含用户信息的消息（简化版，详细信息已在userInfo中传递）
+				const userContext = `用户基本情况：${userInfo.age}岁${userInfo.gender === 'M' ? '男性' : '女性'}，年收入${userInfo.income}元，风险承受能力${(userInfo.risk_tolerance * 10).toFixed(1)}/10，投资经验${userInfo.investment_experience_years}年。`;
+				const fullMessage = userContext + '\n\n用户问题：' + text;
+				
+				const res = await fetch('/api/chat', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ 
+						message: fullMessage,
+						userInfo: userInfo
+					})
+				});
+				
+				// 检查是否需要登录
+				if (res.status === 401) {
+					const data = await res.json();
+					if (data.require_login) {
+						showAuthModal('login');
+						contentDiv.innerHTML = '<span style="color: #3E92CC;">请先登录后使用AI顾问功能</span>';
+						setLoading(false);
+						return;
+					}
+				}
+				
+				// 检查响应类型
+				const contentType = res.headers.get('content-type');
+				if (!contentType || !contentType.includes('application/json')) {
+					const text = await res.text();
+					throw new Error('服务器返回了非JSON响应，可能是服务正在重启。请稍后重试。');
+				}
+				
+				const data = await res.json();
+				if (!res.ok) throw new Error(data.error || '请求失败');
+				
+				// 移除打字指示器，显示实际内容（使用Markdown解析）
+				contentDiv.innerHTML = parseMarkdown(data.content || '');
+				
+				// 🆕 添加"详细解释"按钮（如果包含推荐）
+				addExplanationButtons(contentDiv, data.recommendations);
+			} catch (err) {
+				contentDiv.innerHTML = '<span style="color: #ef4444;">出错了：' + escapeHtml(err.message || String(err)) + '</span>';
+			} finally {
+				setLoading(false);
+			}
+		});
+
+		// 🆕 添加"详细解释"按钮
+		function addExplanationButtons(contentDiv, recommendations) {
+			if (!recommendations || !Array.isArray(recommendations)) {
+				return;  // 不是推荐消息，跳过
+			}
+			
+			// 在消息末尾添加详细解释按钮区域
+			const buttonContainer = document.createElement('div');
+			buttonContainer.className = 'explanation-buttons';
+			buttonContainer.style.cssText = 'margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;';
+			
+			const title = document.createElement('div');
+			title.innerHTML = '<strong>💡 查看详细推荐依据：</strong>';
+			title.style.marginBottom = '10px';
+			buttonContainer.appendChild(title);
+			
+			// 为每个推荐产品添加按钮
+			recommendations.slice(0, 3).forEach((product, index) => {
+				const btn = document.createElement('button');
+				btn.className = 'explain-btn';
+				btn.style.cssText = `
+					display: inline-block;
+					margin: 5px;
+					padding: 8px 16px;
+					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+					color: white;
+					border: none;
+					border-radius: 6px;
+					cursor: pointer;
+					font-size: 14px;
+					transition: all 0.3s;
+				`;
+				btn.innerHTML = `<i class="fas fa-lightbulb"></i> ${product.product_name}`;
+				
+				// 鼠标悬停效果
+				btn.onmouseenter = () => {
+					btn.style.transform = 'translateY(-2px)';
+					btn.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.4)';
+				};
+				btn.onmouseleave = () => {
+					btn.style.transform = 'translateY(0)';
+					btn.style.boxShadow = 'none';
+				};
+				
+				// 点击事件
+				btn.onclick = async () => {
+					btn.disabled = true;
+					btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+					
+					try {
+						const res = await fetch('/api/explain', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ 
+								userInfo: userInfo,
+								productInfo: { product_id: product.product_id }
+							})
+						});
+						
+						// 检查响应类型
+						const contentType = res.headers.get('content-type');
+						if (!contentType || !contentType.includes('application/json')) {
+							const text = await res.text();
+							throw new Error('服务器返回了非JSON响应，可能是服务正在重启。请稍后重试。');
+						}
+						
+						const data = await res.json();
+						if (!res.ok) throw new Error(data.error || '获取解释失败');
+						
+						// 显示详细解释（作为新的助手消息）
+						appendMessage('assistant', data.explanation);
+					} catch (err) {
+						alert('获取详细解释失败：' + err.message);
+					} finally {
+						btn.disabled = false;
+						btn.innerHTML = `<i class="fas fa-lightbulb"></i> ${product.product_name}`;
+					}
+				};
+				
+				buttonContainer.appendChild(btn);
+			});
+			
+			contentDiv.appendChild(buttonContainer);
+		}
+
+		// 快捷发送：Enter 发送，Shift+Enter 换行
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter' && !e.shiftKey) {
+				e.preventDefault();
+				form.dispatchEvent(new Event('submit'));
+			}
+		});
+		
+		// 🆕 侧边栏常见问题快捷发送函数
+		window.sendFAQ = function(question) {
+			// 检查是否已进入聊天界面
+			const chatContainer = document.getElementById('chat-container');
+			if (chatContainer.classList.contains('hidden')) {
+				alert('请先完成用户信息填写后再使用此功能');
+				return;
+			}
+			
+			// 特殊处理：如何修改个人信息 - 直接显示预设答案
+			if (question === '如何修改个人信息？') {
+				// 添加用户消息
+				appendMessage('user', question);
+				
+				// 直接显示预设的回答内容
+				const predefinedAnswer = `您好，关于修改个人信息，您可以通过以下方式进行操作：
+
+**修改路径**：
+1. 在当前聊天页面，点击右上角您的用户名旁边的下拉菜单按钮
+2. 在弹出的菜单中，点击【修改问卷】按钮
+3. 系统会返回到用户信息表单页面，您可以修改所有23项信息，包括：
+   - 基础个人信息（性别、年龄、教育程度、职业、婚姻状况等）
+   - 财务信息（年收入、月收入、总资产、可投资资产、月支出等）
+   - 投资偏好（风险承受能力、投资经验、投资目标等）
+4. 修改完成后，点击【开始咨询】按钮即可保存并返回聊天界面
+
+如果您在修改过程中遇到任何问题，可以联系在线客服或致电400-XXX-8888获得协助。`;
+				
+				appendMessage('assistant', predefinedAnswer);
+				return;
+			}
+			
+			// 其他问题：设置输入框内容并自动发送
+			input.value = question;
+			form.dispatchEvent(new Event('submit'));
+		};
+		
+		// 自动调整输入框高度
+		input.addEventListener('input', function() {
+			this.style.height = 'auto';
+			this.style.height = Math.min(this.scrollHeight, 180) + 'px';
+		});
+		
+		// 页面加载动画
+		window.addEventListener('load', async function() {
+			const welcomeMsg = document.querySelector('.msg.assistant');
+			if (welcomeMsg) {
+				welcomeMsg.style.opacity = '0';
+				welcomeMsg.style.transform = 'translateY(20px)';
+				setTimeout(() => {
+					welcomeMsg.style.transition = 'all 0.5s ease-out';
+					welcomeMsg.style.opacity = '1';
+					welcomeMsg.style.transform = 'translateY(0)';
+				}, 100);
+			}
+			
+			// 检查登录状态（进入页面先验证）
+			await checkLoginStatusOnPageLoad();
+		});
+		
+		// ============= 认证相关函数 =============
+		async function checkLoginStatusOnPageLoad() {
+			try {
+				const res = await fetch('/api/auth/me');
+				const data = await res.json();
+				
+				if (data.logged_in) {
+					currentUser = data.user;
+					updateUIForLoggedIn(data.user);
+					
+					// 尝试加载用户问卷信息
+					await loadUserProfile();
+				} else {
+					// 未登录，立即显示登录弹窗
+					showAuthModal('login');
+					updateUIForLoggedOut();
+				}
+			} catch (err) {
+				console.error('检查登录状态失败:', err);
+				showAuthModal('login');
+				updateUIForLoggedOut();
+			}
+		}
+		
+		async function checkLoginStatus() {
+			try {
+				const res = await fetch('/api/auth/me');
+				const data = await res.json();
+				
+				if (data.logged_in) {
+					currentUser = data.user;
+					updateUIForLoggedIn(data.user);
+					return true;
+				} else {
+					updateUIForLoggedOut();
+					return false;
+				}
+			} catch (err) {
+				console.error('检查登录状态失败:', err);
+				updateUIForLoggedOut();
+				return false;
+			}
+		}
+		
+		function updateUIForLoggedIn(user) {
+			// 隐藏登录按钮，显示用户信息栏
+			document.getElementById('login-btn').style.display = 'none';
+			const userInfoBar = document.getElementById('user-info-bar');
+			userInfoBar.classList.add('show');
+			
+			// 更新用户名
+			document.getElementById('user-name').textContent = user.username;
+			document.getElementById('user-avatar').textContent = user.username.charAt(0).toUpperCase();
+		}
+		
+		function updateUIForLoggedOut() {
+			// 显示登录按钮，隐藏用户信息栏
+			document.getElementById('login-btn').style.display = 'flex';
+			document.getElementById('user-info-bar').classList.remove('show');
+		}
+		
+		async function loadUserProfile() {
+			try {
+				const res = await fetch('/api/profile');
+				if (!res.ok) {
+					if (res.status === 401) {
+						// 未登录，显示登录弹窗
+						showAuthModal('login');
+						return;
+					}
+					// 其他错误，显示问卷表单让用户填写
+					console.log('用户未填写问卷，显示表单');
+					return;
+				}
+				
+				const data = await res.json();
+				console.log('获取用户问卷数据:', data);
+				
+				if (data.success && data.profile) {
+					// 用户已有问卷信息
+					console.log('用户已填写问卷，自动加载');
+					
+					// 转换数据库字段类型
+					const profile = data.profile;
+					userInfo = {
+						gender: profile.gender,
+						age: parseInt(profile.age) || 0,
+						education: profile.education,
+						occupation: profile.occupation,
+						marital_status: profile.marital_status,
+						zip_code: parseInt(profile.zip_code) || 0,
+						city_level: parseInt(profile.city_level) || 0,
+						work_years: parseFloat(profile.work_years) || 0,
+						income: parseFloat(profile.income) || 0,
+						monthly_income: parseFloat(profile.monthly_income) || 0,
+						annual_income: parseFloat(profile.income) || 0,
+						total_assets: parseFloat(profile.total_assets) || 0,
+						investable_assets: parseFloat(profile.investable_assets) || 0,
+						monthly_expense: parseFloat(profile.monthly_expense) || 0,
+						debt_ratio: parseFloat(profile.debt_ratio) || 0,
+						credit_score: parseInt(profile.credit_score) || 0,
+						credit_card_limit: parseFloat(profile.credit_card_limit) || 0,
+						property_status: profile.property_status,
+						investment_experience: parseFloat(profile.investment_experience) || 0,
+						risk_tolerance: parseFloat(profile.risk_tolerance) || 0,
+						investment_goal: profile.investment_goal,
+						investment_experience_years: parseFloat(profile.investment_experience_years) || 0,
+						investment_preference_type: profile.investment_preference_type,
+						total_investment_amount: parseFloat(profile.total_investment_amount) || 0,
+						avg_position_amount: parseFloat(profile.avg_position_amount) || 0,
+						turnover_rate: parseFloat(profile.turnover_rate) || 0,
+						stop_loss_frequency: parseInt(profile.stop_loss_frequency) || 0,
+						days_since_last_transaction: parseInt(profile.days_since_last_transaction) || 0,
+						overdue_records: parseInt(profile.overdue_records) || 0,
+						loan_records: parseInt(profile.loan_records) || 0,
+						repayment_capacity: parseFloat(profile.repayment_capacity) || 0.5,
+						age_group: profile.age_group,
+						risk_tolerance_level: profile.risk_tolerance_level
+					};
+					
+					hasLoadedProfile = true;
+					
+					// 自动跳过表单，直接进入对话
+					userInfoForm.classList.add('hidden');
+					chatContainer.classList.remove('hidden');
+					
+					// 显示欢迎消息
+					const welcomeMsg = generateWelcomeMessage(userInfo);
+					const welcome = document.createElement('div');
+					welcome.className = 'msg assistant';
+					welcome.innerHTML = `
+						<div class="avatar"><img src="/images/CashWise.png" alt="CashWise" style="width: 100%; height: 100%; object-fit: contain; display: block;"></div>
+						<div class="content">${escapeHtml(welcomeMsg)}</div>
+					`;
+					chat.appendChild(welcome);
+				} else {
+					// 用户未填写问卷，显示表单
+					console.log('用户未填写问卷，显示表单');
+				}
+			} catch (err) {
+				console.error('加载用户问卷失败:', err);
+			}
+		}
+		
+		function fillFormWithProfile(profile) {
+			// 自动填充表单（支持修改）
+			for (const [key, value] of Object.entries(profile)) {
+				const element = document.getElementById(key);
+				if (element) {
+					if (element.tagName === 'SELECT') {
+						element.value = value || '';
+					} else if (element.type === 'range') {
+						element.value = value || 0.5;
+						// 触发input事件更新显示值
+						element.dispatchEvent(new Event('input'));
+					} else {
+						element.value = value || '';
+					}
+				}
+			}
+		}
+		
+		function showAuthModal(mode) {
+			const modal = document.getElementById('auth-modal');
+			const loginForm = document.getElementById('login-form');
+			const registerForm = document.getElementById('register-form');
+			
+			if (mode === 'login') {
+				loginForm.style.display = 'block';
+				registerForm.style.display = 'none';
+			} else {
+				loginForm.style.display = 'none';
+				registerForm.style.display = 'block';
+			}
+			
+			modal.classList.add('show');
+		}
+		
+		function closeAuthModal() {
+			document.getElementById('auth-modal').classList.remove('show');
+			document.getElementById('login-error').classList.remove('show');
+			document.getElementById('register-error').classList.remove('show');
+		}
+		
+		function switchToRegister() {
+			showAuthModal('register');
+		}
+		
+		function switchToLogin() {
+			showAuthModal('login');
+		}
+		
+		async function handleLogin() {
+			const username = document.getElementById('login-username').value.trim();
+			const password = document.getElementById('login-password').value;
+			const errorDiv = document.getElementById('login-error');
+			
+			if (!username || !password) {
+				errorDiv.textContent = '请填写用户名和密码';
+				errorDiv.classList.add('show');
+				return;
+			}
+			
+			try {
+				const res = await fetch('/api/auth/login', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ username, password })
+				});
+				
+				const data = await res.json();
+				
+				if (data.success) {
+					currentUser = data.user;
+					closeAuthModal();
+					updateUIForLoggedIn(data.user);
+					
+					// 加载用户问卷信息
+					await loadUserProfile();
+				} else {
+					errorDiv.textContent = data.error || '登录失败';
+					errorDiv.classList.add('show');
+				}
+			} catch (err) {
+				errorDiv.textContent = '登录失败：' + err.message;
+				errorDiv.classList.add('show');
+			}
+		}
+		
+		async function handleRegister() {
+			const username = document.getElementById('register-username').value.trim();
+			const email = document.getElementById('register-email').value.trim();
+			const password = document.getElementById('register-password').value;
+			const passwordConfirm = document.getElementById('register-password-confirm').value;
+			const errorDiv = document.getElementById('register-error');
+			
+			// 验证输入
+			if (!username || !email || !password || !passwordConfirm) {
+				errorDiv.textContent = '请填写所有字段';
+				errorDiv.classList.add('show');
+				return;
+			}
+			
+			if (password !== passwordConfirm) {
+				errorDiv.textContent = '两次密码输入不一致';
+				errorDiv.classList.add('show');
+				return;
+			}
+			
+			if (password.length < 6) {
+				errorDiv.textContent = '密码至少6个字符';
+				errorDiv.classList.add('show');
+				return;
+			}
+			
+			try {
+				const res = await fetch('/api/auth/register', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ username, email, password })
+				});
+				
+				const data = await res.json();
+				
+				if (data.success) {
+					currentUser = data.user;
+					closeAuthModal();
+					updateUIForLoggedIn(data.user);
+					
+					// 新用户，显示问卷表单
+					userInfoForm.classList.remove('hidden');
+				} else {
+					errorDiv.textContent = data.error || '注册失败';
+					errorDiv.classList.add('show');
+				}
+			} catch (err) {
+				errorDiv.textContent = '注册失败：' + err.message;
+				errorDiv.classList.add('show');
+			}
+		}
+		
+		async function handleLogout() {
+			try {
+				await fetch('/api/auth/logout', { method: 'POST' });
+				currentUser = null;
+				updateUIForLoggedOut();
+				
+				// 重新加载页面
+				window.location.reload();
+			} catch (err) {
+				console.error('登出失败:', err);
+			}
+		}
+		
+		function toggleUserMenu(e) {
+			if (e) e.stopPropagation();
+			const dropdown = document.getElementById('user-dropdown');
+			dropdown.classList.toggle('show');
+		}
+		
+		function editProfile() {
+			toggleUserMenu();
+			// 显示表单，允许用户修改
+			chatContainer.classList.add('hidden');
+			userInfoForm.classList.remove('hidden');
+		}
+		
+		// 关闭下拉菜单（点击其他地方时）
+		document.addEventListener('click', function(e) {
+			const dropdown = document.getElementById('user-dropdown');
+			const userMenu = document.querySelector('.user-menu');
+			if (dropdown && userMenu && !userMenu.contains(e.target)) {
+				dropdown.classList.remove('show');
+			}
+		});
+
+	</script>
+</body>
+</html>
