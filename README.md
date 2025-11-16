@@ -32,7 +32,7 @@
 
 ## 🎯 项目简介
 
-**LE-MGA (LLM-Enhanced Multi-Graph Attention)** 是一个创新的金融产品智能推荐系统，专为 **2025（第七届）深圳国际金融科技大赛 - 人工智能赛道** 开发。项目已做成完善系统，体验地址**[http://www.shenyuyang.site/](http://www.shenyuyang.site/)**
+**LE-MGA (LLM-Enhanced Multi-Graph Attention)** 是一个创新的金融产品智能推荐系统，专为 **2025（第七届）深圳国际金融科技大赛 - 人工智能赛道** 开发。项目已做成完善系统，体验地址**[http://www.shenyuyang.site/](http://www.shenyuyang.site/)**。注意：系统网页中涉及的成交额与满意度等信息皆为虚拟数据。
 
 本项目结合了**大语言模型（LLM）**和**多图注意力网络（Multi-Graph GAT）**的优势，为用户提供：
 - 🤖 **智能对话式咨询**：基于 DeepSeek LLM 的自然语言交互
