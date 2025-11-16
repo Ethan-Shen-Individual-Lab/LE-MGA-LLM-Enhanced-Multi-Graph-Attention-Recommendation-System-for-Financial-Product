@@ -14,10 +14,10 @@ except ImportError:
     import os
     DB_CONFIG = {
         'host': os.getenv('DB_HOST', 'gz-cdb-kkts43m5.sql.tencentcdb.com'),
-        'port': int(os.getenv('DB_PORT', 29040)),
+        'port': int(os.getenv('DB_PORT', ????)),
         'user': os.getenv('DB_USER', 'root'),
         'password': os.getenv('DB_PASSWORD', ''),
-        'database': os.getenv('DB_NAME', 'cashwise_db'),
+        'database': os.getenv('DB_NAME', '???'),
         'charset': 'utf8mb4',
         'autocommit': True
     }
@@ -74,7 +74,7 @@ class UserAuth:
     def hash_password(password: str) -> str:
         """密码哈希（使用SHA256 + salt）"""
         import os
-        salt = os.getenv("PASSWORD_SALT", "cashwise_secret_salt_2024")
+        salt = os.getenv("PASSWORD_SALT", "??????")
         return hashlib.sha256((password + salt).encode()).hexdigest()
     
     def register(self, username: str, email: str, password: str) -> Dict:
