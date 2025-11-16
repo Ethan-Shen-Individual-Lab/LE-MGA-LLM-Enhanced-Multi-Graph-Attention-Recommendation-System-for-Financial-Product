@@ -40,8 +40,8 @@ logs/
 *.pt
 best_model/checkpoints/
 
-# Data (如果数据文件很大，可以选择性排除)
-# LE-MGA/data/
+# Data (数据文件太大，不上传)
+LE-MGA/data/
 
 # 临时文件
 *.tmp

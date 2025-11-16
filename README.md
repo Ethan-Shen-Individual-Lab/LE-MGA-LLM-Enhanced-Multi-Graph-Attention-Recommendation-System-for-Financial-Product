@@ -263,11 +263,8 @@ fintechathon_sys/
 │   ├── metrics.py                  # 评估指标 (RMSE, MAE, Spearman, etc.)
 │   ├── main.py                     # 模型训练主程序
 │   ├── requirements.txt            # Python 依赖
-│   ├── data/                       # 数据集
-│   │   └── financial/
-│   │       ├── user_features.csv   # 用户特征数据
-│   │       ├── product_features.csv # 产品特征数据
-│   │       └── ratings.csv         # 用户-产品评分数据
+│   ├── data/                       # 数据集（因文件较大未上传至仓库）
+│   │   └── financial/              # 包含用户特征、产品特征、交互数据
 │   └── best_model/                 # 训练好的模型
 │       ├── mggat_model.pth         # 模型权重
 │       └── results/                # 实验结果
@@ -436,7 +433,19 @@ DB_NAME=cashwise_db
 PASSWORD_SALT=your-password-salt-here
 ```
 
-### 5. 运行推荐算法实验
+### 5. 准备数据集
+
+**注意：** 数据集文件因较大未包含在 Git 仓库中，您需要自行准备数据。
+
+数据集结构：
+```
+LE-MGA/data/financial/
+├── user_features.csv      # 用户特征数据
+├── product_features.csv   # 产品特征数据
+└── interactions.csv       # 用户-产品交互数据
+```
+
+### 6. 运行推荐算法实验
 
 #### 训练 LE-MGA 模型
 
@@ -461,7 +470,7 @@ python baselines.py
 - 所有 baseline 模型的评估结果
 - 对比表格和可视化图表
 
-### 6. 运行 Web 应用
+### 7. 运行 Web 应用
 
 #### 初始化数据库（首次运行）
 
